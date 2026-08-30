@@ -1,7 +1,7 @@
 import csv
 import time
 import tracemalloc
-
+import multiprocessing
 import matplotlib.pyplot as plt
 
 from map_generator import generate_map
@@ -24,64 +24,97 @@ ALGORITHMS = {
 }
 
 # ==========================================================
-# Execução de um algoritmo
+# Função auxiliar de parada
 # ==========================================================
 
-MAX_TIME = 10  # segundos
-
-def run_algorithm(algorithm, board):
+def execute_algorithm(algorithm, board, queue):
     """
-    Executa um algoritmo e mede tempo e memória.
+    Executa o algoritmo em um processo separado.
     """
 
-    print(f"      Iniciando {algorithm.__name__}")
     tracemalloc.start()
 
     start_time = time.perf_counter()
 
-    timeout = False
-
     try:
-
         result = algorithm(board)
-
         success = result is not None
 
-        expanded_nodes = 0
-
     except Exception as error:
-
         print(error)
-
-        result = None
         success = False
-        expanded_nodes = 0
 
-    end_time = time.perf_counter()
-
-    elapsed_time = end_time - start_time
-
-    if elapsed_time > MAX_TIME:
-        timeout = True
-        success = False
+    elapsed_time = time.perf_counter() - start_time
 
     _, peak_memory = tracemalloc.get_traced_memory()
 
     tracemalloc.stop()
 
-    print(
-    f"      Finalizado "
-    f"({elapsed_time:.3f}s | "
-    f"{peak_memory / 1024:.1f} KB)"
-)
-
-    return {
+    queue.put({
         "time": elapsed_time,
         "memory": peak_memory,
         "success": success,
-        "timeout": timeout,
-        "expanded_nodes": expanded_nodes,
-    }
+        "timeout": False,
+        "expanded_nodes": 0,
+    })
+
+
+# ==========================================================
+# Execução de um algoritmo
+# ==========================================================
+
+
+MAX_TIME = 10
+
+
+def run_algorithm(algorithm, board):
+
+    print(f"      Iniciando {algorithm.__name__}")
+
+    queue = multiprocessing.Queue()
+
+    process = multiprocessing.Process(
+        target=execute_algorithm,
+        args=(algorithm, board, queue),
+    )
+
+    start_time = time.perf_counter()
+
+    process.start()
+
+    # espera no máximo MAX_TIME segundos
+    process.join(MAX_TIME)
+
+    # ainda está executando?
+    if process.is_alive():
+
+        process.terminate()
+        process.join()
+
+        elapsed_time = time.perf_counter() - start_time
+
+        print(
+            f"      TIMEOUT "
+            f"({elapsed_time:.3f}s)"
+        )
+
+        return {
+            "time": elapsed_time,
+            "memory": 0,
+            "success": False,
+            "timeout": True,
+            "expanded_nodes": 0,
+        }
+
+    execution = queue.get()
+
+    print(
+        f"      Finalizado "
+        f"({execution['time']:.3f}s | "
+        f"{execution['memory'] / 1024:.1f} KB)"
+    )
+
+    return execution
 
 # ==========================================================
 # Benchmark de um tamanho

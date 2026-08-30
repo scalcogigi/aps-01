@@ -84,13 +84,11 @@ class VacuumWorld(State):
     def is_goal(self):
 
         for row in self.board:
-
             for cell in row:
-
                 if cell == Cell.DIRT:
                     return False
 
-        return True
+        return self.row == 0 and self.col == 0
 
     # ---------------------------------------------------------
 
