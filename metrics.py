@@ -7,8 +7,11 @@ from aigyminsper.search.search_algorithms import (
 from vacuum_world import VacuumWorld
 
 
-# Profundidade máxima utilizada pelo BP
-MAX_DEPTH = 50
+# Limite técnico da Busca em Profundidade
+MAX_DEPTH_BP = 50
+
+# Limite definido pela APS para a BPI
+MAX_DEPTH_BPI = 25
 
 
 def create_initial_state(board):
@@ -17,6 +20,7 @@ def create_initial_state(board):
 
     O robô sempre inicia na posição (0,0).
     """
+
     return VacuumWorld(
         board=board,
         row=0,
@@ -46,7 +50,7 @@ def depth_first_search(board):
     return algorithm.search(
         state,
         pruning="general",
-        m=MAX_DEPTH,
+        m=MAX_DEPTH_BP,
     )
 
 
@@ -59,4 +63,5 @@ def iterative_deepening_search(board):
     return algorithm.search(
         state,
         pruning="general",
+        m=MAX_DEPTH_BPI,
     )

@@ -193,8 +193,6 @@ def benchmark_size(size):
 def benchmark_all(minimum_size=2,
                   maximum_size=30):
 
-    
-
     all_results = []
 
     for size in range(
@@ -203,16 +201,21 @@ def benchmark_all(minimum_size=2,
 
         print("\n" + "=" * 50)
         print(
-    f"[{time.strftime('%H:%M:%S')}] "
-    f"Mapa {size}x{size}"
-)
+            f"[{time.strftime('%H:%M:%S')}] "
+            f"Mapa {size}x{size}"
+        )
         print("=" * 50)
 
         size_results = benchmark_size(size)
 
         all_results.extend(size_results)
 
+        # salva resultados parciais
         save_results(all_results)
+
+        # atualiza os gráficos parciais
+        plot_time(all_results)
+        plot_memory(all_results)
 
     return all_results
 
