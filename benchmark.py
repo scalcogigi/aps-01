@@ -266,7 +266,7 @@ def plot_time(results):
 
     for algorithm in algorithms:
 
-        data = [
+        valid_data = [
             r for r in results
             if (
                 r["algorithm"] == algorithm
@@ -274,16 +274,42 @@ def plot_time(results):
             )
         ]
 
-        if not data:
-            continue
+        timeout_data = [
+            r for r in results
+            if (
+                r["algorithm"] == algorithm
+                and r["timeout"]
+            )
+        ]
 
-        plt.plot(
-            [r["size"] for r in data],
-            [r["time"] for r in data],
-            marker="o",
-            linewidth=2,
-            label=algorithm,
-        )
+        # Resultados que terminaram normalmente
+        if valid_data:
+
+            line, = plt.plot(
+                [r["size"] for r in valid_data],
+                [r["time"] for r in valid_data],
+                marker="o",
+                linewidth=2,
+                label=algorithm,
+            )
+
+            # Timeout usando a mesma cor do algoritmo
+            if timeout_data:
+
+                plt.scatter(
+                    [r["size"] for r in timeout_data],
+                    [MAX_TIME for _ in timeout_data],
+                    marker="x",
+                    s=80,
+                    color=line.get_color(),
+                )
+
+    plt.axhline(
+        y=MAX_TIME,
+        linestyle="--",
+        linewidth=1,
+        label=f"Limite de timeout ({MAX_TIME}s)",
+    )
 
     plt.title(
         "Comparação do tempo médio de execução"
@@ -297,8 +323,18 @@ def plot_time(results):
         "Tempo médio (segundos)"
     )
 
+    # usa somente dimensões realmente executadas
+    max_size = max(r["size"] for r in results)
+
     plt.xticks(
-        range(2, 31)
+        range(2, max_size + 1)
+    )
+
+    plt.xlim(1.8, max_size + 0.2)
+
+    plt.ylim(
+        0,
+        MAX_TIME * 1.08,
     )
 
     plt.grid(
@@ -331,9 +367,12 @@ def plot_memory(results):
 
     algorithms = ["BL", "BP", "BPI"]
 
+    plotted_lines = []
+    timeout_sizes = set()
+
     for algorithm in algorithms:
 
-        data = [
+        valid_data = [
             r for r in results
             if (
                 r["algorithm"] == algorithm
@@ -341,18 +380,46 @@ def plot_memory(results):
             )
         ]
 
-        if not data:
-            continue
+        timeout_data = [
+            r for r in results
+            if (
+                r["algorithm"] == algorithm
+                and r["timeout"]
+            )
+        ]
 
-        plt.plot(
-            [r["size"] for r in data],
-            [
-                r["memory"] / (1024 * 1024)
-                for r in data
-            ],
-            marker="o",
-            linewidth=2,
-            label=algorithm,
+        if valid_data:
+
+            line, = plt.plot(
+                [r["size"] for r in valid_data],
+                [
+                    r["memory"] / (1024 * 1024)
+                    for r in valid_data
+                ],
+                marker="o",
+                linewidth=2,
+                label=algorithm,
+            )
+
+            plotted_lines.append(line)
+
+        for r in timeout_data:
+            timeout_sizes.add(r["size"])
+
+    # Descobre o limite atual do eixo Y
+    _, ymax = plt.ylim()
+
+    # Marca dimensões onde ocorreu timeout
+    if timeout_sizes:
+
+        timeout_y = ymax * 0.95
+
+        plt.scatter(
+            sorted(timeout_sizes),
+            [timeout_y] * len(timeout_sizes),
+            marker="x",
+            s=80,
+            label="Timeout (memória indisponível)",
         )
 
     plt.title(
@@ -367,9 +434,13 @@ def plot_memory(results):
         "Pico médio de memória (MB)"
     )
 
+    max_size = max(r["size"] for r in results)
+
     plt.xticks(
-        range(2, 31)
+        range(2, max_size + 1)
     )
+
+    plt.xlim(1.8, max_size + 0.2)
 
     plt.grid(
         True,
