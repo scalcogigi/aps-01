@@ -262,47 +262,61 @@ def plot_time(results):
 
     plt.figure(figsize=(10, 6))
 
-    algorithms = sorted(
-        {
-            r["algorithm"]
-            for r in results
-        }
-    )
+    algorithms = ["BL", "BP", "BPI"]
 
     for algorithm in algorithms:
 
         data = [
-            r
-            for r in results
+            r for r in results
             if (
                 r["algorithm"] == algorithm
                 and not r["timeout"]
             )
         ]
 
-        if len(data) == 0:
+        if not data:
             continue
 
         plt.plot(
             [r["size"] for r in data],
             [r["time"] for r in data],
             marker="o",
+            linewidth=2,
             label=algorithm,
         )
 
-    plt.title("Tempo médio de execução")
+    plt.title(
+        "Comparação do tempo médio de execução"
+    )
 
-    plt.xlabel("Tamanho do mapa")
+    plt.xlabel(
+        "Dimensão do mapa (N × N)"
+    )
 
-    plt.ylabel("Tempo médio (s)")
+    plt.ylabel(
+        "Tempo médio (segundos)"
+    )
 
-    plt.grid(True)
+    plt.xticks(
+        range(2, 31)
+    )
 
-    plt.legend()
+    plt.grid(
+        True,
+        linestyle="--",
+        alpha=0.5,
+    )
+
+    plt.legend(
+        title="Algoritmo"
+    )
 
     plt.tight_layout()
 
-    plt.savefig("time.png")
+    plt.savefig(
+        "time.png",
+        dpi=300,
+    )
 
     plt.close()
 
@@ -315,47 +329,64 @@ def plot_memory(results):
 
     plt.figure(figsize=(10, 6))
 
-    algorithms = sorted(
-        {
-            r["algorithm"]
-            for r in results
-        }
-    )
+    algorithms = ["BL", "BP", "BPI"]
 
     for algorithm in algorithms:
 
         data = [
-        r
-        for r in results
+            r for r in results
             if (
                 r["algorithm"] == algorithm
                 and not r["timeout"]
             )
-]
+        ]
+
+        if not data:
+            continue
 
         plt.plot(
             [r["size"] for r in data],
             [
-                r["memory"] / 1024
+                r["memory"] / (1024 * 1024)
                 for r in data
             ],
             marker="o",
+            linewidth=2,
             label=algorithm,
         )
 
-    plt.title("Pico de memória")
+    plt.title(
+        "Comparação do pico médio de memória"
+    )
 
-    plt.xlabel("Tamanho do mapa")
+    plt.xlabel(
+        "Dimensão do mapa (N × N)"
+    )
 
-    plt.ylabel("KB")
+    plt.ylabel(
+        "Pico médio de memória (MB)"
+    )
 
-    plt.grid(True)
+    plt.xticks(
+        range(2, 31)
+    )
 
-    plt.legend()
+    plt.grid(
+        True,
+        linestyle="--",
+        alpha=0.5,
+    )
+
+    plt.legend(
+        title="Algoritmo"
+    )
 
     plt.tight_layout()
 
-    plt.savefig("memory.png")
+    plt.savefig(
+        "memory.png",
+        dpi=300,
+    )
 
     plt.close()
 
